@@ -12,3 +12,6 @@ venv/
 # Editor / SO
 .DS_Store
 node_modules/
+
+data/
+*.pdf
