@@ -623,10 +623,10 @@ async function ocultarLogin() {
   ov.classList.add('hidden'); ov.classList.remove('flex');
 }
 
-// Lee el rol desde usuarios/{uid}. Sin perfil = sin acceso (null).
-async function leerRol(uid) {
+// Lee el rol desde usuarios/{correo en minúsculas}. Sin perfil = sin acceso (null).
+async function leerRol(email) {
   try {
-    const d = await firebase.firestore().collection('usuarios').doc(uid).get();
+    const d = await firebase.firestore().collection('usuarios').doc(String(email || '').toLowerCase()).get();
     return d.exists ? (d.data().rol || 'lector') : null;
   } catch (e) {
     console.warn('No se pudo leer el rol:', e.message);
@@ -2337,7 +2337,7 @@ if (SEGURIDAD_ACTIVA && USAR_FIREBASE && FIREBASE_CONFIG.apiKey) {
     const ov = document.getElementById('loginOverlay');
     if (user) {
       USUARIO = { uid: user.uid, email: user.email };
-      ROL = await leerRol(user.uid);
+      ROL = await leerRol(user.email);
       if (!ROL) {
         const msg = document.getElementById('loginMsg');
         if (msg) {
