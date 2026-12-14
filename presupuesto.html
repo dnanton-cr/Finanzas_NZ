@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presupuesto 2027 — Finanzas NZ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="plan-core.js"></script>
+<style>
+  body { background: #0b1220; }
+  .card { background: #111a2e; border: 1px solid #1f2a44; border-radius: 1rem; }
+  .in { background:#1e293b; border:1px solid #334155; border-radius:.5rem; padding:.4rem .6rem; font-size:.875rem; color:#e2e8f0; }
+  .btn { padding:.55rem 1rem; border-radius:.6rem; border:1px solid #334155; background:#1e293b; color:#cbd5e1; font-size:.875rem; cursor:pointer; }
+  .btn-p { background:#0ea5e9; border-color:#0ea5e9; color:#fff; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+</style>
+</head>
+<body class="text-slate-200 antialiased font-sans">
+<div class="max-w-6xl mx-auto px-4 py-6">
+  <header class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-white">Presupuesto 2027</h1>
+      <p class="text-sm text-slate-400">Calculado a partir de sus gastos desde 2025, más proyectos y pagos poco frecuentes. Montos en USD.</p>
+    </div>
+    <a href="./" class="btn">← Dashboard</a>
+  </header>
+  <p id="estado" class="card p-5 mb-6 text-sm text-slate-300">Cargando…</p>
+  <main id="contenido" class="hidden">
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6" id="kpis"></section>
+
+    <section class="card p-5 mb-6">
+      <h2 class="font-semibold text-slate-200 mb-1">1. Gasto del día a día (por mes)</h2>
+      <p class="text-xs text-slate-500 mb-3">Elija la base, aplique un ajuste y corrija cualquier categoría. Si el historial incluye viajes o reparaciones que ahora anota como proyecto, bájelos aquí para no contarlos dos veces.</p>
+      <div class="flex flex-wrap items-end gap-3 mb-3">
+        <label class="text-xs text-slate-400">Base<br>
+          <select id="metodo" class="in">
+            <option value="ult12">Promedio últimos 12 meses</option>
+            <option value="ult6">Promedio últimos 6 meses</option>
+            <option value="anio">Promedio año 2026</option>
+            <option value="mediana">Mediana 12 meses (ignora picos)</option>
+          </select></label>
+        <label class="text-xs text-slate-400">Ajuste % (inflación o meta)<br><input id="ajuste" type="number" step="0.5" class="in w-28"></label>
+        <button id="recalcular" class="btn">Recalcular desde historial</button>
+      </div>
+      <p id="baseInfo" class="text-xs text-slate-500 mb-3"></p>
+      <div class="overflow-x-auto"><table class="w-full text-sm">
+        <thead><tr class="text-left text-xs text-slate-500 border-b border-slate-700">
+          <th class="py-2">Categoría</th><th class="py-2 text-right">Historial / mes</th><th class="py-2 text-right">Presupuesto / mes</th><th class="py-2 text-right">Año</th></tr></thead>
+        <tbody id="cats"></tbody>
+      </table></div>
+    </section>
+
+    <section class="card p-5 mb-6">
+      <h2 class="font-semibold text-slate-200 mb-1">2. Proyectos y gastos poco frecuentes</h2>
+      <p class="text-xs text-slate-500 mb-3">El monto es por cada pago. En los repetidos, el mes indica el primer pago.</p>
+      <div class="overflow-x-auto"><table class="w-full text-sm" style="min-width:720px">
+        <thead><tr class="text-left text-xs text-slate-500 border-b border-slate-700">
+          <th class="py-2">Descripción</th><th>Categoría</th><th>Frecuencia</th><th>Mes</th><th>Monto</th><th class="text-right">Año</th><th></th></tr></thead>
+        <tbody id="proys"></tbody>
+      </table></div>
+      <div class="flex flex-wrap gap-2 mt-3">
+        <button id="agregar" class="btn">+ Agregar</button>
+        <label class="btn" id="importarLbl">Importar lista (JSON)<input id="importar" type="file" accept=".json,application/json" class="hidden"></label>
+      </div>
+    </section>
+
+    <section class="card p-5 mb-6">
+      <div class="flex flex-wrap items-end justify-between gap-3 mb-3">
+        <h2 class="font-semibold text-slate-200">3. Flujo de 2027</h2>
+        <label class="text-xs text-slate-400">Ingreso mensual esperado<br><input id="ingreso" type="number" step="50" class="in w-32"></label>
+      </div>
+      <div class="h-72 mb-4"><canvas id="chart"></canvas></div>
+      <div class="overflow-x-auto"><table class="w-full text-sm">
+        <thead><tr class="text-left text-xs text-slate-500 border-b border-slate-700">
+          <th class="py-2">Mes</th><th class="text-right">Día a día</th><th class="text-right">Proyectos</th><th class="text-right">Total</th><th class="text-right">Balance</th><th class="text-right">Acumulado</th><th class="text-right">Apartar para proyectos</th></tr></thead>
+        <tbody id="flujo"></tbody>
+      </table></div>
+    </section>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button id="guardar" class="btn btn-p">Guardar presupuesto</button>
+      <button id="exportar" class="btn">Descargar copia (JSON)</button>
+      <span id="msg" class="text-sm"></span>
+    </div>
+  </main>
+</div>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCHvRHg7Ok1lJmZjnsI56d9giSe9LXfNUo",
+  authDomain: "finanzasnz-16d54.firebaseapp.com",
+  projectId: "finanzasnz-16d54",
+  storageBucket: "finanzasnz-16d54.firebasestorage.app",
+  messagingSenderId: "397626969769",
+  appId: "1:397626969769:web:335267b0ff4b80f91f23b8",
+  measurementId: "G-SN5RCHRYPN"
+};
+const C = PlanCore, $ = id => document.getElementById(id), money = C.money, esc = C.esc;
+let TX = [], INGRESOS = [], PLAN = null, ADMIN = false, CATS = [], HIST = {}, chart = null, sucio = false;
+
+function ingresoEsperado() {
+  const ene = C.mesKey(0);
+  return Math.round(C.suma(INGRESOS.filter(i => i.tipo === 'recurrente' && (!i.desde || i.desde <= ene)).map(i => i.monto_usd)));
+}
+function calcularBase(sobrescribir) {
+  const r = C.baseHistorica(TX, PLAN.metodo);
+  HIST = r.categorias;
+  $('baseInfo').textContent = r.meses.length
+    ? 'Base: ' + r.meses.length + ' meses con datos (' + r.meses[0] + ' a ' + r.meses[r.meses.length - 1] + ').'
+    : 'No hay meses completos con datos para esta base.';
+  PLAN.participacion = C.participacion(TX, r.meses);
+  if (sobrescribir) {
+    const f = 1 + (Number(PLAN.ajuste_pct) || 0) / 100;
+    PLAN.categorias = {};
+    for (const [c, v] of Object.entries(HIST)) PLAN.categorias[c] = Math.round(v * f);
+  }
+}
+function categorias() {
+  return [...new Set([...CATS, ...Object.keys(PLAN.categorias), ...Object.keys(HIST), ...PLAN.proyectos.map(p => p.categoria), 'Viajes', 'Hogar', 'Transporte', 'Servicios', 'Otros'])].filter(Boolean).sort();
+}
+const dis = () => ADMIN ? '' : 'disabled';
+
+function pintarCats() {
+  $('cats').innerHTML = categorias().map(c => `<tr class="border-b border-slate-800">
+    <td class="py-1">${esc(c)}</td><td class="text-right text-slate-500">${money(HIST[c] || 0)}</td>
+    <td class="text-right"><input type="number" min="0" step="10" class="in w-28 text-right" data-cat="${esc(c)}" value="${PLAN.categorias[c] || 0}" ${dis()}></td>
+    <td class="text-right" data-anual="${esc(c)}">${money((PLAN.categorias[c] || 0) * 12)}</td></tr>`).join('');
+}
+function pintarProys() {
+  const opts = (lista, sel) => lista.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(sel) ? 'selected' : ''}>${esc(t)}</option>`).join('');
+  $('proys').innerHTML = PLAN.proyectos.map((p, i) => `<tr class="border-b border-slate-800" data-i="${i}">
+    <td class="py-1 pr-2"><input class="in w-full" data-f="nombre" value="${esc(p.nombre)}" ${dis()}></td>
+    <td class="pr-2"><select class="in" data-f="categoria" ${dis()}>${opts(categorias().map(c => [c, c]), p.categoria)}</select></td>
+    <td class="pr-2"><select class="in" data-f="frecuencia" ${dis()}>${opts(Object.keys(C.FRECUENCIAS).map(f => [f, f === 'unica' ? 'Una vez' : f]), p.frecuencia)}</select></td>
+    <td class="pr-2"><select class="in" data-f="mes" ${dis()}>${opts(C.MESES.map((m, k) => [k + 1, m]), p.mes)}</select></td>
+    <td class="pr-2"><input type="number" min="0" step="50" class="in w-28" data-f="monto" value="${p.monto || 0}" ${dis()}></td>
+    <td class="text-right" data-tot>${money(C.totalProyecto(p))}</td>
+    <td class="text-right"><button class="text-rose-400 px-2" data-borrar="${i}" title="Quitar" ${dis()}>✕</button></td></tr>`).join('')
+    || '<tr><td colspan="7" class="py-3 text-slate-500">Todavía no hay proyectos. Agregue uno o importe su lista.</td></tr>';
+}
+function pintarResumen() {
+  const meses = C.planMensual(PLAN), apartar = C.apartadoMensual(PLAN.proyectos), ing = Number(PLAN.ingreso_mensual) || 0;
+  const reg = C.suma(meses.map(m => m.regular)), proy = C.suma(meses.map(m => m.proyectos));
+  const bal = ing * 12 - reg - proy;
+  const kpi = (l, v, s, color) => `<div class="card p-4"><p class="text-xs text-slate-400">${l}</p><p class="text-2xl font-bold ${color || 'text-white'}">${v}</p><p class="text-xs text-slate-500">${s}</p></div>`;
+  $('kpis').innerHTML = kpi('Presupuesto anual', money(reg + proy), money((reg + proy) / 12) + ' promedio/mes')
+    + kpi('Día a día', money(reg), money(reg / 12) + ' por mes')
+    + kpi('Proyectos', money(proy), PLAN.proyectos.length + ' en lista')
+    + kpi('Balance esperado', ing ? money(bal) : '—', ing ? 'ingresos ' + money(ing * 12) : 'indique el ingreso', !ing ? 'text-slate-500' : bal >= 0 ? 'text-emerald-400' : 'text-rose-400');
+  let acum = 0;
+  $('flujo').innerHTML = meses.map((m, i) => {
+    const b = ing - m.total; acum += b;
+    const col = v => v < 0 ? 'text-rose-400' : 'text-emerald-400';
+    return `<tr class="border-b border-slate-800"><td class="py-1">${C.MESES[i]}</td><td class="text-right">${money(m.regular)}</td>
+      <td class="text-right">${m.proyectos ? money(m.proyectos) : '—'}</td><td class="text-right font-semibold">${money(m.total)}</td>
+      <td class="text-right ${col(b)}">${ing ? money(b) : '—'}</td><td class="text-right ${col(acum)}">${ing ? money(acum) : '—'}</td>
+      <td class="text-right text-sky-300">${money(apartar[i])}</td></tr>`;
+  }).join('');
+  if (chart) chart.destroy();
+  chart = new Chart($('chart'), {
+    data: { labels: C.MESES, datasets: [
+      { type: 'bar', label: 'Día a día', data: meses.map(m => m.regular), backgroundColor: '#38bdf8', stack: 'g' },
+      { type: 'bar', label: 'Proyectos', data: meses.map(m => m.proyectos), backgroundColor: '#f59e0b', stack: 'g' },
+      { type: 'line', label: 'Ingreso', data: meses.map(() => ing), borderColor: '#34d399', borderDash: [6, 4], pointRadius: 0 } ] },
+    options: { maintainAspectRatio: false, animation: false, plugins: { legend: { labels: { color: '#94a3b8' } } },
+      scales: { x: { stacked: true, ticks: { color: '#94a3b8' } }, y: { stacked: true, beginAtZero: true, ticks: { color: '#64748b', callback: v => money(v) }, grid: { color: '#1f2a44' } } } }
+  });
+}
+function pintar() { pintarCats(); pintarProys(); pintarResumen(); }
+function cambio() { sucio = true; $('msg').textContent = 'Hay cambios sin guardar.'; $('msg').className = 'text-sm text-amber-400'; }
+
+$('cats').addEventListener('change', e => {
+  const c = e.target.dataset.cat; if (c === undefined) return;
+  PLAN.categorias[c] = Math.max(0, Number(e.target.value) || 0);
+  cambio(); pintarCats(); pintarResumen();
+});
+$('proys').addEventListener('change', e => {
+  const f = e.target.dataset.f, tr = e.target.closest('tr'); if (!f) return;
+  const p = PLAN.proyectos[tr.dataset.i];
+  p[f] = f === 'monto' ? Math.max(0, Number(e.target.value) || 0) : f === 'mes' ? Number(e.target.value) : e.target.value;
+  tr.querySelector('[data-tot]').textContent = money(C.totalProyecto(p));
+  cambio(); pintarResumen();
+});
+$('proys').addEventListener('click', e => {
+  const i = e.target.dataset.borrar; if (i === undefined) return;
+  if (!confirm('¿Quitar "' + PLAN.proyectos[i].nombre + '"?')) return;
+  PLAN.proyectos.splice(i, 1); cambio(); pintar();
+});
+const nuevoId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+$('agregar').addEventListener('click', () => {
+  PLAN.proyectos.push({ id: nuevoId(), nombre: 'Nuevo gasto', categoria: 'Otros', frecuencia: 'unica', mes: 1, monto: 0 });
+  cambio(); pintar();
+});
+$('importar').addEventListener('change', async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const lista = JSON.parse(await file.text()).proyectos;
+    if (!Array.isArray(lista)) throw new Error('falta la lista "proyectos"');
+    for (const x of lista) {
+      const p = { id: String(x.id || nuevoId()), nombre: String(x.nombre || 'Sin nombre'), categoria: String(x.categoria || 'Otros'),
+        frecuencia: x.frecuencia in C.FRECUENCIAS ? x.frecuencia : 'unica', mes: Math.min(12, Math.max(1, Number(x.mes) || 1)), monto: Math.max(0, Number(x.monto) || 0) };
+      const k = PLAN.proyectos.findIndex(q => q.id === p.id);
+      if (k >= 0) PLAN.proyectos[k] = p; else PLAN.proyectos.push(p);
+    }
+    cambio(); pintar();
+  } catch (err) { alert('No se pudo importar: ' + err.message); }
+  e.target.value = '';
+});
+$('metodo').addEventListener('change', e => { PLAN.metodo = e.target.value; calcularBase(false); cambio(); pintar(); });
+$('ajuste').addEventListener('change', e => { PLAN.ajuste_pct = Number(e.target.value) || 0; cambio(); });
+$('recalcular').addEventListener('click', () => {
+  if (!confirm('Esto reemplaza los montos por categoría con el historial más el ajuste. ¿Continuar?')) return;
+  calcularBase(true); cambio(); pintar();
+});
+$('ingreso').addEventListener('change', e => { PLAN.ingreso_mensual = Math.max(0, Number(e.target.value) || 0); cambio(); pintarResumen(); });
+$('exportar').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(PLAN, null, 2)], { type: 'application/json' }));
+  a.download = 'presupuesto-2027.json'; a.click(); URL.revokeObjectURL(a.href);
+});
+$('guardar').addEventListener('click', async () => {
+  // "vinculos" no se incluye: se administra desde el dashboard y no debe sobrescribirse.
+  const campos = ['anio', 'metodo', 'ajuste_pct', 'categorias', 'participacion', 'proyectos', 'ingreso_mensual', 'actualizado'];
+  PLAN.anio = C.ANIO; PLAN.actualizado = new Date().toISOString();
+  const data = Object.fromEntries(campos.map(k => [k, PLAN[k]]));
+  try {
+    await firebase.firestore().collection('config').doc(C.DOC_ID).set(data, { mergeFields: campos });
+    sucio = false; $('msg').textContent = 'Guardado. Ya aparece en el dashboard.'; $('msg').className = 'text-sm text-emerald-400';
+  } catch (err) { $('msg').textContent = 'Error al guardar: ' + err.message; $('msg').className = 'text-sm text-rose-400'; }
+});
+window.addEventListener('beforeunload', e => { if (sucio) e.preventDefault(); });
+
+async function cargar() {
+  const db = firebase.firestore();
+  const [tx, ing, doc, cfg] = await Promise.all([
+    db.collection('transacciones').get(), db.collection('ingresos').get(),
+    db.collection('config').doc(C.DOC_ID).get(),
+    fetch('./config/categorias.json').then(r => r.json()).catch(() => ({ categorias: [] })) ]);
+  TX = tx.docs.map(d => Object.assign({}, d.data(), { _id: d.id }));
+  INGRESOS = ing.docs.map(d => d.data());
+  CATS = (cfg.categorias || []).map(c => c.nombre);
+  const nuevo = !doc.exists || !doc.data().categorias;
+  PLAN = Object.assign({ metodo: 'ult12', ajuste_pct: 0, categorias: {}, proyectos: [], ingreso_mensual: ingresoEsperado() }, doc.exists ? doc.data() : {});
+  $('metodo').value = PLAN.metodo; $('ajuste').value = PLAN.ajuste_pct; $('ingreso').value = PLAN.ingreso_mensual;
+  calcularBase(nuevo);
+  for (const id of ['metodo', 'ajuste', 'ingreso', 'recalcular', 'agregar', 'importar', 'guardar']) $(id).disabled = !ADMIN;
+  $('contenido').classList.remove('hidden');
+  if (!ADMIN) $('estado').textContent = 'Modo consulta: solo un administrador puede modificar el presupuesto.';
+  else if (nuevo) $('estado').textContent = 'Borrador calculado con su historial. Revíselo y presione "Guardar presupuesto".';
+  else $('estado').classList.add('hidden');
+  pintar();
+}
+
+firebase.initializeApp(FIREBASE_CONFIG);
+firebase.auth().onAuthStateChanged(async user => {
+  const est = $('estado');
+  if (!user) { est.innerHTML = 'Inicie sesión en el <a class="text-sky-400 underline" href="./">dashboard</a> y vuelva a esta página.'; return; }
+  try {
+    const perfil = await firebase.firestore().collection('usuarios').doc(user.email.toLowerCase()).get();
+    if (!perfil.exists) { est.textContent = 'La cuenta ' + user.email + ' no tiene acceso.'; return; }
+    ADMIN = perfil.data().rol === 'admin';
+    await cargar();
+  } catch (e) { est.textContent = 'No se pudieron cargar los datos: ' + e.message; }
+});
+</script>
+</body>
+</html>

@@ -11,6 +11,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="parser.js"></script>
+<script src="plan-core.js"></script>
+<script src="plan-panel.js"></script>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 </script>
@@ -60,6 +62,7 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter','system-ui',
   <!-- Pestañas -->
   <div class="flex flex-wrap gap-2 mb-6">
     <button id="tabResultados" onclick="mostrarPanel('resultados')" class="tab-btn tab-active">📊 Resultados</button>
+    <button id="tabPlan" onclick="mostrarPanel('plan')" class="tab-btn">🎯 Presupuesto 2027</button>
     <button id="tabProveedor" onclick="mostrarPanel('proveedor')" class="tab-btn">🔎 Proveedor</button>
     <button id="tabIngresar" onclick="mostrarPanel('ingresar')" class="tab-btn">📥 Ingresar datos</button>
     <button id="tabGuia" onclick="mostrarPanel('guia')" class="tab-btn">❓ Guía</button>
@@ -181,6 +184,8 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter','system-ui',
   </section>
 
 </div>
+
+<div id="panelPlan" class="hidden"><div id="planContenido"></div></div>
 
 <div id="panelProveedor" class="hidden">
 
@@ -821,6 +826,7 @@ async function cargarDatos() {
   await cargarEstados();
   await cargarIngresos();
   await cargarConfigIngresos();
+  await PlanPanel.cargar();
   await cargarPresupuesto();
   render();
 }
@@ -855,7 +861,8 @@ function presupuestoTemplate() {
   const meses = Object.keys(PRESUPUESTOS).sort();
   return meses.length ? PRESUPUESTOS[meses[meses.length - 1]] : null;
 }
-function presupuestoDe(mes) { return PRESUPUESTOS[mes] || presupuestoTemplate(); }
+// Los meses de 2027 usan el plan anual guardado (config/plan2027), si existe.
+function presupuestoDe(mes) { return PlanPanel.presupuestoDe(mes) || PRESUPUESTOS[mes] || presupuestoTemplate(); }
 
 // ─────────────────────────── Agregación ───────────────────────────
 function txDelMes() { return TX.filter(t => t.mes === mesActual); }
@@ -1766,16 +1773,18 @@ document.getElementById('provLimpiar').addEventListener('click', () => {
 
 // Cambia entre las pestañas: resultados, proveedor, ingresar datos y guía.
 function mostrarPanel(panel) {
-  const paneles = { resultados: 'panelResultados', proveedor: 'panelProveedor', ingresar: 'panelIngresar', guia: 'panelGuia' };
+  const paneles = { resultados: 'panelResultados', plan: 'panelPlan', proveedor: 'panelProveedor', ingresar: 'panelIngresar', guia: 'panelGuia' };
   for (const k in paneles) {
     const el = document.getElementById(paneles[k]);
     if (el) el.classList.toggle('hidden', k !== panel);
   }
   document.getElementById('tabResultados').classList.toggle('tab-active', panel === 'resultados');
+  document.getElementById('tabPlan').classList.toggle('tab-active', panel === 'plan');
   document.getElementById('tabProveedor').classList.toggle('tab-active', panel === 'proveedor');
   document.getElementById('tabIngresar').classList.toggle('tab-active', panel === 'ingresar');
   document.getElementById('tabGuia').classList.toggle('tab-active', panel === 'guia');
   if (panel === 'resultados') render(); // recrear gráficos ya con el panel visible (evita charts en 0x0)
+  if (panel === 'plan') PlanPanel.render();
   if (panel === 'proveedor') renderProveedor(); // ídem para el gráfico del proveedor
 }
 window.mostrarPanel = mostrarPanel;
@@ -1794,6 +1803,7 @@ function render() {
   renderPresupuesto();
   renderMatriz();
   renderTabla();
+  if (!document.getElementById('panelPlan').classList.contains('hidden')) PlanPanel.render();
   document.getElementById('fuenteBtn').textContent = fuente === 'firestore' ? '● Firestore' : '● datos locales';
   document.getElementById('projId').textContent = FIREBASE_CONFIG.projectId;
   document.getElementById('tasaLabel').textContent = USD_CRC;
@@ -1987,6 +1997,7 @@ async function recargarTx() {
   await corregirPersonas();
   await cargarIngresos();
   await cargarConfigIngresos();
+  await PlanPanel.cargar();
   await cargarPresupuesto();
   render();
 }
