@@ -2348,12 +2348,20 @@ document.getElementById('csvGuardar').addEventListener('click', async () => {
 
 // ─────────────────────── Arranque (con o sin seguridad) ───────────────────────
 // ─────── Arranque: autenticación con Google ───────
+// ─────── Arranque: inicialización de Firebase y autenticación ───────
+// 1. Inicializar Firebase SIEMPRE al principio (esto soluciona el error)
+if (USAR_FIREBASE && FIREBASE_CONFIG.apiKey) {
+  if (!firebase.apps.length) {
+    firebase.initializeApp(FIREBASE_CONFIG);
+  }
+}
+
+// 2. Configurar la autenticación y el botón de Google
 if (SEGURIDAD_ACTIVA && USAR_FIREBASE && FIREBASE_CONFIG.apiKey) {
-  if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
   const auth = firebase.auth();
   const provider = new firebase.auth.GoogleAuthProvider();
 
-  // Botón de login con Google
+  // Vincular el botón de Google
   const googleBtn = document.getElementById('googleLoginBtn');
   if (googleBtn) {
     googleBtn.addEventListener('click', async () => {
@@ -2366,40 +2374,35 @@ if (SEGURIDAD_ACTIVA && USAR_FIREBASE && FIREBASE_CONFIG.apiKey) {
           msg.textContent = 'Error al iniciar sesión: ' + (err.code || err.message);
           msg.className = 'text-xs mt-3 min-h-4 text-rose-400';
         }
+        console.error("Error de login:", err);
       }
     });
+  } else {
+    console.warn("No se encontró el botón googleLoginBtn en el HTML");
   }
 
-  // Cambios de sesión (login / logout / cambio de cuenta)
-  auth.onAuthStateChanged(async (u) => {
+  // Manejar el estado de la sesión
+  auth.onAuthStateChanged(async (user) => {
     const ov = document.getElementById('loginOverlay');
-
-    if (!u) {
-      // Sin sesión: mostrar overlay y limpiar estado
+    if (user) {
+      USUARIO = { uid: user.uid, email: user.email };
+      ROL = await leerRol(user.uid);
+      if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
+      aplicarPermisos();
+      if (!INICIADO) {
+        INICIADO = true;
+        await cargarDatos();
+      } else if (TX.length) {
+        render();
+      }
+    } else {
       USUARIO = null;
       ROL = 'lector';
-      INICIADO = false;
       if (ov) { ov.classList.remove('hidden'); ov.classList.add('flex'); }
       const badge = document.getElementById('userBadge');
       if (badge) { badge.classList.add('hidden'); badge.classList.remove('flex'); }
-      return;
-    }
-
-    // Con sesión: guardar usuario, leer rol y aplicar permisos
-    USUARIO = { uid: u.uid, email: u.email };
-    ROL = await leerRol(u.uid);
-    if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
-    aplicarPermisos();
-
-    if (!INICIADO) {
-      INICIADO = true;
-      await cargarDatos();
-    } else if (TX.length) {
-      render();  // re-render si cambió de cuenta sin recargar
     }
   });
-
 } else {
-  // Modo sin seguridad (solo para desarrollo local)
   cargarDatos();
-}</html>
+}
