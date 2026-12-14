@@ -77,10 +77,15 @@
           const estado = x.pagado > x.total + 0.5 ? ['Excedido', 'text-rose-400'] : x.pagado >= x.total - 0.5 && x.total ? ['Completo', 'text-emerald-400']
             : atrasado ? ['Vencido sin registrar ' + money(x.vence - x.pagado), 'text-amber-400'] : ['En plazo', 'text-slate-400'];
           const cuando = C.FRECUENCIAS[x.p.frecuencia] ? x.p.frecuencia + ' desde ' + C.MESES[x.p.mes - 1] : C.MESES[x.p.mes - 1] + ' ' + C.ANIO;
+          const r = C.reserva(x.p), mesRef = Math.max(1, hasta);
+          const apartado = (Number(x.p.ahorrado) || 0) + C.suma(r.cuotas.slice(0, mesRef));
+          const sig = hasta < 12 ? r.cuotas[hasta] : 0;
           return `<div class="border border-slate-800 rounded-xl p-3">
             <div class="flex justify-between gap-2 text-sm"><span class="font-medium">${esc(x.p.nombre)}</span><span class="text-xs ${estado[1]}">${estado[0]}</span></div>
             <p class="text-xs text-slate-500 mb-2">${esc(cuando)} · ${esc(x.p.categoria)} · ${money(x.pagado)} de ${money(x.total)}</p>
             ${barra(x.pagado, x.total)}
+            <p class="text-xs text-sky-300 mt-2">Según plan, apartado a ${C.MESES[mesRef - 1]}: ${money(apartado)}${sig > 0.5 ? ' · cuota de ' + C.MESES[hasta] + ': ' + money(sig) : ''}</p>
+            ${r.faltantes.map(f => `<p class="text-xs text-rose-400">La reserva queda corta ${money(f.monto)} en ${C.MESES[f.mes - 1]}</p>`).join('')}
             ${puedeEditar() ? `<button data-abrir="${esc(x.p.id)}" class="text-xs text-sky-400 mt-2">${ABIERTO === x.p.id ? 'Cerrar' : 'Asignar gastos (' + x.tx.length + ')'}</button>` : ''}
             ${ABIERTO === x.p.id ? `<input id="planFiltro" placeholder="Buscar descripción, categoría o fecha…" value="${esc(filtro)}" class="w-full mt-2 mb-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-xs">
               <div id="planLista" class="max-h-56 overflow-y-auto">${listaGastos(x)}</div>` : ''}

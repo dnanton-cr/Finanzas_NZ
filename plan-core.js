@@ -25,19 +25,37 @@
   }
   const totalProyecto = p => suma(pagosDe(p));
 
-  // Cuánto apartar cada mes: un pago único se ahorra desde enero hasta su mes;
-  // los pagos repetidos se reparten en los 12 meses.
+  // Reserva de un proyecto: cuánto apartar cada mes para llegar a cada desembolso.
+  // p.desde = mes en que se empieza a apartar; p.ahorrado = lo que ya se tiene;
+  // p.cuotas = { mes: monto } fijados a mano. Los meses libres se reparten lo que falta.
+  function reserva(p) {
+    const pagos = pagosDe(p), fijas = p.cuotas || {};
+    const cuotas = Array(12).fill(0), activo = Array(12).fill(false), manual = Array(12).fill(false), faltantes = [];
+    let ini = Math.min(12, Math.max(1, Number(p.desde) || 1)) - 1;
+    let saldo = Math.max(0, Number(p.ahorrado) || 0);
+    for (let d = 0; d < 12; d++) {
+      if (!pagos[d]) continue;
+      const libres = [];
+      let fijo = 0;
+      for (let i = ini; i <= d; i++) {
+        activo[i] = true;
+        if (fijas[i + 1] != null) { manual[i] = true; cuotas[i] = Math.max(0, Number(fijas[i + 1]) || 0); fijo += cuotas[i]; }
+        else libres.push(i);
+      }
+      const parte = libres.length ? Math.max(0, pagos[d] - saldo - fijo) / libres.length : 0;
+      for (const i of libres) cuotas[i] = parte;
+      saldo += fijo + parte * libres.length - pagos[d];
+      if (saldo < -0.5) faltantes.push({ mes: d + 1, monto: -saldo });
+      saldo = Math.max(0, saldo);
+      ini = Math.max(ini, d + 1);
+    }
+    return { cuotas, activo, manual, faltantes };
+  }
+
+  // Total a apartar cada mes entre todos los proyectos.
   function apartadoMensual(proyectos) {
     const out = Array(12).fill(0);
-    for (const p of proyectos || []) {
-      if (!FRECUENCIAS[p.frecuencia]) {
-        const n = Math.min(12, Math.max(1, Number(p.mes) || 1));
-        for (let i = 0; i < n; i++) out[i] += (Number(p.monto) || 0) / n;
-      } else {
-        const anual = totalProyecto(p);
-        for (let i = 0; i < 12; i++) out[i] += anual / 12;
-      }
-    }
+    for (const p of proyectos || []) reserva(p).cuotas.forEach((v, i) => { out[i] += v; });
     return out;
   }
 
@@ -143,5 +161,5 @@
   }
 
   return { ANIO, DOC_ID, MESES, FRECUENCIAS, mesKey, suma, esc, money, pagosDe, totalProyecto,
-    apartadoMensual, planMensual, mesesBase, baseHistorica, participacion, presupuestoDelMes, seguimiento };
+    reserva, apartadoMensual, planMensual, mesesBase, baseHistorica, participacion, presupuestoDelMes, seguimiento };
 }));
