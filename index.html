@@ -623,14 +623,14 @@ async function ocultarLogin() {
   ov.classList.add('hidden'); ov.classList.remove('flex');
 }
 
-// Lee el rol desde usuarios/{uid}. Si el doc no existe, asume 'lector'.
+// Lee el rol desde usuarios/{uid}. Sin perfil = sin acceso (null).
 async function leerRol(uid) {
   try {
     const d = await firebase.firestore().collection('usuarios').doc(uid).get();
-    return (d.exists && d.data().rol) ? d.data().rol : 'lector';
+    return d.exists ? (d.data().rol || 'lector') : null;
   } catch (e) {
     console.warn('No se pudo leer el rol:', e.message);
-    return 'lector';
+    return null;
   }
 }
 
@@ -645,7 +645,7 @@ function aplicarPermisos() {
     badge.innerHTML = '<span class="text-xs text-slate-400">' + email + ' · ' + (esAdmin ? 'admin' : 'lector') + '</span>'
       + '<button id="logoutBtn" class="text-xs px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">Salir</button>';
     const b = document.getElementById('logoutBtn');
-    if (b) b.addEventListener('click', () => firebase.auth().signOut());
+    if (b) b.addEventListener('click', () => firebase.auth().signOut().then(() => location.reload()));
   }
   if (!esAdmin) {
     const pIng = document.getElementById('panelIngresar');
@@ -654,50 +654,6 @@ function aplicarPermisos() {
   if (TX.length) renderTabla();
 }
 
-// ─────── Autenticación con Google ───────
-function iniciarAutenticacion() {
-  if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-  const auth = firebase.auth();
-  const provider = new firebase.auth.GoogleAuthProvider();
-
-  const googleBtn = document.getElementById('googleLoginBtn');
-  if (googleBtn) {
-    googleBtn.addEventListener('click', async () => {
-      const msg = document.getElementById('loginMsg');
-      if (msg) { msg.textContent = 'Iniciando sesión…'; msg.className = 'text-xs mt-3 min-h-4 text-slate-400'; }
-      try {
-        await auth.signInWithPopup(provider);
-      } catch (err) {
-        if (msg) {
-          msg.textContent = 'Error al iniciar sesión: ' + (err.code || err.message);
-          msg.className = 'text-xs mt-3 min-h-4 text-rose-400';
-        }
-      }
-    });
-  }
-
-  auth.onAuthStateChanged(async (user) => {
-    const ov = document.getElementById('loginOverlay');
-    if (user) {
-      USUARIO = { uid: user.uid, email: user.email };
-      ROL = await leerRol(user.uid);
-      if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
-      aplicarPermisos();
-      if (!INICIADO) {
-        INICIADO = true;
-        await cargarDatos();
-      } else if (TX.length) {
-        render();
-      }
-    } else {
-      USUARIO = null;
-      ROL = 'lector';
-      if (ov) { ov.classList.remove('hidden'); ov.classList.add('flex'); }
-      const badge = document.getElementById('userBadge');
-      if (badge) { badge.classList.add('hidden'); badge.classList.remove('flex'); }
-    }
-  });
-}
 let PROYECTOS = [];           // lista de proyectos
 
 const money = n => '$' + (n ?? 0).toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:0});
@@ -856,11 +812,6 @@ async function cargarDatos() {
     } catch (e) {
       console.warn('Firestore no disponible, usando datos locales:', e.message);
     }
-  }
-  if (!TX.length) {
-    const r = await fetch('./data/transacciones.json');
-    if (r.ok) TX = await r.json();
-    fuente = 'local';
   }
   const meses = [...new Set(TX.map(t => t.mes).filter(Boolean))].sort().reverse();
   if (meses.length) mesActual = meses[0];
@@ -2387,6 +2338,15 @@ if (SEGURIDAD_ACTIVA && USAR_FIREBASE && FIREBASE_CONFIG.apiKey) {
     if (user) {
       USUARIO = { uid: user.uid, email: user.email };
       ROL = await leerRol(user.uid);
+      if (!ROL) {
+        const msg = document.getElementById('loginMsg');
+        if (msg) {
+          msg.textContent = 'La cuenta ' + user.email + ' no tiene acceso.';
+          msg.className = 'text-xs mt-3 min-h-4 text-rose-400';
+        }
+        await auth.signOut();
+        return;
+      }
       if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
       aplicarPermisos();
       if (!INICIADO) {
@@ -2406,3 +2366,6 @@ if (SEGURIDAD_ACTIVA && USAR_FIREBASE && FIREBASE_CONFIG.apiKey) {
 } else {
   cargarDatos();
 }
+</script>
+</body>
+</html>
