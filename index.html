@@ -28,25 +28,18 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter','system-ui',
 </style>
 </head>
 <body class="font-sans text-slate-200 antialiased">
-<div id="loginOverlay" class="fixed inset-0 z-[60] hidden items-center justify-center bg-[#0b1220]">
-  <div class="card p-6 w-full max-w-sm mx-4">
+<div id="loginOverlay" class="fixed inset-0 z-[60] flex items-center justify-center bg-[#0b1220]">
+  <div class="card p-6 w-full max-w-sm mx-4 text-center">
     <h2 class="text-lg font-bold text-white">Finanzas NZ</h2>
-    <p class="text-xs text-slate-400 mb-4">Iniciá sesión para continuar</p>
-    <form id="loginForm" class="space-y-3">
-      <div>
-        <label class="text-xs text-slate-400 mb-1 block">Correo</label>
-        <input id="loginEmail" type="email" autocomplete="username" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-      </div>
-      <div>
-        <label class="text-xs text-slate-400 mb-1 block">Contraseña</label>
-        <input id="loginPass" type="password" autocomplete="current-password" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-      </div>
-      <button type="submit" class="w-full px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm">Entrar</button>
-    </form>
+    <p class="text-xs text-slate-400 mb-4">Iniciá sesión con tu cuenta de Google</p>
+    <button id="googleLoginBtn" class="w-full px-4 py-3 rounded-lg bg-white hover:bg-gray-100 text-slate-800 font-medium text-sm flex items-center justify-center gap-2">
+      <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Iniciar sesión con Google
+    </button>
     <p id="loginMsg" class="text-xs mt-3 min-h-4"></p>
   </div>
 </div>
-
+  
 <div class="max-w-7xl mx-auto px-4 py-6">
 
   <!-- Encabezado -->
@@ -611,9 +604,9 @@ let INGRESO_DESDE = null;     // 'YYYY-MM' — meses anteriores se excluyen del 
 // ─────────────────────── Seguridad (Firebase Auth + roles) ───────────────────────
 // Dejar SEGURIDAD_ACTIVA = false hasta crear los usuarios, los docs usuarios/{uid}
 // y publicar las reglas nuevas. Ver docs/SEGURIDAD.md.
-const SEGURIDAD_ACTIVA = false;
+const SEGURIDAD_ACTIVA = true;
 let USUARIO = null;          // usuario autenticado { uid, email }
-let ROL = 'admin';           // 'admin' (edita) | 'lector' (solo consulta)
+let ROL = 'lector';           // 'admin' (edita) | 'lector' (solo consulta)
 let INICIADO = false;
 
 function puedeEditar() { return !SEGURIDAD_ACTIVA || ROL === 'admin'; }
@@ -622,6 +615,12 @@ function mostrarLogin() {
   const ov = document.getElementById('loginOverlay');
   if (!ov) return;
   ov.classList.remove('hidden'); ov.classList.add('flex');
+}
+
+async function ocultarLogin() {
+  const ov = document.getElementById('loginOverlay');
+  if (!ov) return;
+  ov.classList.add('hidden'); ov.classList.remove('flex');
 }
 
 // Lee el rol desde usuarios/{uid}. Si el doc no existe, asume 'lector'.
@@ -655,23 +654,50 @@ function aplicarPermisos() {
   if (TX.length) renderTabla();
 }
 
-const loginForm = document.getElementById('loginForm');
-if (loginForm) loginForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const msg = document.getElementById('loginMsg');
-  const email = document.getElementById('loginEmail').value.trim();
-  const pass = document.getElementById('loginPass').value;
-  msg.textContent = 'Entrando…'; msg.className = 'text-xs mt-3 min-h-4 text-slate-400';
-  try {
-    await firebase.auth().signInWithEmailAndPassword(email, pass);
-  } catch (err) {
-    const cod = err.code || '';
-    msg.textContent = (cod === 'auth/invalid-credential' || cod === 'auth/wrong-password' || cod === 'auth/user-not-found')
-      ? 'Correo o contraseña incorrectos.'
-      : ('No se pudo entrar: ' + (cod || err.message));
-    msg.className = 'text-xs mt-3 min-h-4 text-rose-400';
+// ─────── Autenticación con Google ───────
+function iniciarAutenticacion() {
+  if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+  const auth = firebase.auth();
+  const provider = new firebase.auth.GoogleAuthProvider();
+
+  const googleBtn = document.getElementById('googleLoginBtn');
+  if (googleBtn) {
+    googleBtn.addEventListener('click', async () => {
+      const msg = document.getElementById('loginMsg');
+      if (msg) { msg.textContent = 'Iniciando sesión…'; msg.className = 'text-xs mt-3 min-h-4 text-slate-400'; }
+      try {
+        await auth.signInWithPopup(provider);
+      } catch (err) {
+        if (msg) {
+          msg.textContent = 'Error al iniciar sesión: ' + (err.code || err.message);
+          msg.className = 'text-xs mt-3 min-h-4 text-rose-400';
+        }
+      }
+    });
   }
-});
+
+  auth.onAuthStateChanged(async (user) => {
+    const ov = document.getElementById('loginOverlay');
+    if (user) {
+      USUARIO = { uid: user.uid, email: user.email };
+      ROL = await leerRol(user.uid);
+      if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
+      aplicarPermisos();
+      if (!INICIADO) {
+        INICIADO = true;
+        await cargarDatos();
+      } else if (TX.length) {
+        render();
+      }
+    } else {
+      USUARIO = null;
+      ROL = 'lector';
+      if (ov) { ov.classList.remove('hidden'); ov.classList.add('flex'); }
+      const badge = document.getElementById('userBadge');
+      if (badge) { badge.classList.add('hidden'); badge.classList.remove('flex'); }
+    }
+  });
+}
 let PROYECTOS = [];           // lista de proyectos
 
 const money = n => '$' + (n ?? 0).toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:0});
@@ -2321,25 +2347,59 @@ document.getElementById('csvGuardar').addEventListener('click', async () => {
 });
 
 // ─────────────────────── Arranque (con o sin seguridad) ───────────────────────
+// ─────── Arranque: autenticación con Google ───────
 if (SEGURIDAD_ACTIVA && USAR_FIREBASE && FIREBASE_CONFIG.apiKey) {
   if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-  firebase.auth().onAuthStateChanged(async (u) => {
-    USUARIO = u;
+  const auth = firebase.auth();
+  const provider = new firebase.auth.GoogleAuthProvider();
+
+  // Botón de login con Google
+  const googleBtn = document.getElementById('googleLoginBtn');
+  if (googleBtn) {
+    googleBtn.addEventListener('click', async () => {
+      const msg = document.getElementById('loginMsg');
+      if (msg) { msg.textContent = 'Iniciando sesión…'; msg.className = 'text-xs mt-3 min-h-4 text-slate-400'; }
+      try {
+        await auth.signInWithPopup(provider);
+      } catch (err) {
+        if (msg) {
+          msg.textContent = 'Error al iniciar sesión: ' + (err.code || err.message);
+          msg.className = 'text-xs mt-3 min-h-4 text-rose-400';
+        }
+      }
+    });
+  }
+
+  // Cambios de sesión (login / logout / cambio de cuenta)
+  auth.onAuthStateChanged(async (u) => {
     const ov = document.getElementById('loginOverlay');
+
     if (!u) {
+      // Sin sesión: mostrar overlay y limpiar estado
+      USUARIO = null;
+      ROL = 'lector';
+      INICIADO = false;
       if (ov) { ov.classList.remove('hidden'); ov.classList.add('flex'); }
+      const badge = document.getElementById('userBadge');
+      if (badge) { badge.classList.add('hidden'); badge.classList.remove('flex'); }
       return;
     }
-    if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
-    if (INICIADO) return;
-    INICIADO = true;
+
+    // Con sesión: guardar usuario, leer rol y aplicar permisos
+    USUARIO = { uid: u.uid, email: u.email };
     ROL = await leerRol(u.uid);
+    if (ov) { ov.classList.add('hidden'); ov.classList.remove('flex'); }
     aplicarPermisos();
-    await cargarDatos();
+
+    if (!INICIADO) {
+      INICIADO = true;
+      await cargarDatos();
+    } else if (TX.length) {
+      render();  // re-render si cambió de cuenta sin recargar
+    }
   });
+
 } else {
+  // Modo sin seguridad (solo para desarrollo local)
   cargarDatos();
-}
-</script>
-</body>
-</html>
+}</html>
