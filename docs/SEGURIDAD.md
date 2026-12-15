@@ -15,7 +15,7 @@ rechazan cualquier escritura de un `lector`.
 
 ## Estado actual
 
-El módulo está **construido pero inactivo**: en `index.html` está
+El módulo está **construido pero inactivo**: en `js/config.js` está
 
 ```js
 const SEGURIDAD_ACTIVA = false;
@@ -55,7 +55,7 @@ con las reglas publicadas, no podrá leer nada porque el perfil es la base del p
 Al menos uno tiene que ser `admin` para poder administrar el resto.
 
 ### 4. Activar en la app
-En `index.html` cambiar:
+En `js/config.js` cambiar:
 
 ```js
 const SEGURIDAD_ACTIVA = false;   // → true

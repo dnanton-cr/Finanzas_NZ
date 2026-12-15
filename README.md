@@ -26,6 +26,25 @@ transacciones.json ── scripts/upload.py ──► Firestore (finanzasnz-16d5
 - **`config/categorias.json`** — reglas de categorización y tipo de cambio.
 - **`config/presupuesto.json`** — presupuesto mensual de ejemplo.
 
+## Dónde modificar cada cosa
+
+| Para cambiar… | Archivo |
+|---|---|
+| Firebase, tipo de cambio, seguridad | `js/config.js` |
+| Diseño de la pantalla principal | `index.html`, `css/estilos.css` |
+| Texto de la guía | `guia.html` |
+| Gráficos y tablas de Resultados | `js/resultados.js` |
+| Carga de datos | `js/datos.js` |
+| Proveedor | `js/proveedor.js` |
+| Ingresos y gastos manuales / CSV / PDF | `js/ingresar.js` · `js/csv.js` · `js/subir-estado.js` + `parser.js` |
+| Cálculos del presupuesto | `js/plan-core.js` |
+| Pestaña y página de presupuesto | `js/plan-panel.js` · `presupuesto.html` + `js/presupuesto-pagina.js` |
+| Sesión y roles / navegación | `js/auth.js` · `js/app.js` |
+
+Son scripts clásicos que comparten variables globales: el orden de las etiquetas
+`<script>` en `index.html` importa y `js/app.js` va de último. El tipo de cambio
+también está en `config/categorias.json`.
+
 ## Los 4 integrantes
 
 La tarjeta de crédito tiene 4 sub-tarjetas; cada una corresponde a un
@@ -95,7 +114,7 @@ orden; la primera coincidencia gana. Si ninguna coincide, la transacción
 se asigna a `otros_nombre` (por defecto "Otros").
 
 El **tipo de cambio** USD→CRC se define en dos lugares (mantenlos iguales):
-`config/categorias.json` → `tasa_usd_crc` y `index.html` → `USD_CRC`.
+`config/categorias.json` → `tasa_usd_crc` y `js/config.js` → `USD_CRC`.
 
 ## Presupuesto mensual
 
@@ -150,7 +169,7 @@ El proyecto incluye un módulo de seguridad con **Firebase Authentication** y do
 - **lector** — solo consulta (no ve la pestaña "Ingresar datos").
 
 La seguridad real está en `firestore.rules`. El módulo está construido pero **inactivo**
-(`SEGURIDAD_ACTIVA = false` en `index.html`) hasta que se completen los pasos de
+(`SEGURIDAD_ACTIVA = false` en `js/config.js`) hasta que se completen los pasos de
 activación (crear usuarios, perfiles en `usuarios/{uid}` y publicar las reglas).
 
 👉 Guía completa, paso a paso y rollback: **[docs/SEGURIDAD.md](docs/SEGURIDAD.md)**

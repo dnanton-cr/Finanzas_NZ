@@ -1,0 +1,131 @@
+  <section class="card p-6 mb-6">
+    <h2 class="text-lg font-bold text-white mb-1">Guía de uso — Finanzas NZ</h2>
+    <p class="text-xs text-slate-500 mb-4">Dashboard de finanzas familiares · Familia Nantón Zapata</p>
+    <p class="text-sm text-slate-300">Finanzas NZ reúne <b>todos los gastos e ingresos de la familia en un solo lugar</b>: los estados de cuenta de las cuatro tarjetas BAC (Daniel, Karin, Iker y Matías), los pagos que no pasan por tarjeta y los ingresos de cada persona por proyecto.</p>
+    <p class="text-sm text-slate-300 mt-3">Abrila en el celular o la computadora: <a href="https://finanzasnz.vercel.app/" target="_blank" class="text-sky-400 hover:underline">finanzasnz.vercel.app</a> · se entra con su cuenta de Google (solo correos autorizados). Los administradores pueden editar; los lectores solo consultan.</p>
+  </section>
+
+  <section class="card p-6 mb-6">
+    <h3 class="text-sm font-semibold text-sky-400 mb-3">Las pestañas de trabajo</h3>
+    <ul class="space-y-2 text-sm text-slate-300">
+      <li><b>📊 Resultados</b> → para consultar la información.</li>
+      <li><b>🎯 Presupuesto 2027</b> → para planear el año y comparar el avance.</li>
+      <li><b>🔎 Proveedor</b> → para ver cuánto cobra un proveedor mes a mes (AyA, CNFL, ICE…) y si sus cobros han bajado.</li>
+      <li><b>📥 Ingresar datos</b> → para cargar movimientos nuevos.</li>
+    </ul>
+    <p class="text-xs text-slate-500 mt-3">Todo lo que se carga aparece al instante en Resultados.</p>
+  </section>
+
+  <section class="card p-6 mb-6">
+    <h3 class="text-sm font-semibold text-sky-400 mb-3">1) Pestaña Resultados</h3>
+    <div class="space-y-3 text-sm text-slate-300">
+      <p><b>Selector de mes</b> (arriba a la derecha): todo lo que ves corresponde al mes elegido.</p>
+      <p><b>Resumen del mes:</b> gasto, ingresos, balance (verde si sobra, rojo si falta), presupuesto (disponible o excedido), top categoría y top persona.</p>
+      <p><b>Gasto vs ingreso por persona:</b> barras y tabla con el neto de cada integrante.</p>
+      <p><b>Gasto por categoría y por persona:</b> en qué se va la plata y cómo se reparte entre los cuatro.</p>
+      <p><b>Evolución del gasto por mes:</b> línea del gasto comparada con la línea punteada del presupuesto.</p>
+      <p><b>Balance (ingreso − gasto) por mes:</b> barras verdes (superávit) y rojas (déficit). Solo se grafican los meses que tienen ingresos y gastos registrados.</p>
+      <p><b>Evolución del gasto por persona:</b> una línea por integrante para ver tendencias.</p>
+      <p><b>Presupuesto por persona:</b> una figura humana que se llena según el % del presupuesto usado (verde = dentro, rojo = excedido).</p>
+      <p><b>Categorías prioritarias (Alta):</b> las que más pesan y su comercio más frecuente.</p>
+      <p><b>Presupuesto por categoría:</b> barras de avance contra el monto asignado.</p>
+      <p><b>Matriz categoría × mes:</b> prioridad (Alta/Baja), promedio, tendencia (verde sube / rojo baja) y totales.</p>
+      <p><b>Tabla de transacciones:</b> filtrá por persona, categoría o texto, y podés cambiar la categoría de una transacción ahí mismo. El sistema lo aprende.</p>
+    </div>
+  </section>
+
+  <section class="card p-6 mb-6">
+    <h3 class="text-sm font-semibold text-sky-400 mb-3">2) Presupuesto 2027</h3>
+    <div class="space-y-4 text-sm text-slate-300">
+      <p>Tiene dos partes: la <a href="presupuesto.html" class="text-sky-400 hover:underline">página de presupuesto</a>, donde se arma el plan, y la pestaña <b>🎯 Presupuesto 2027</b>, donde se compara contra lo gastado. Solo un administrador puede modificarlo.</p>
+      <div>
+        <p class="font-semibold text-slate-200">a) Gasto del día a día</p>
+        <p class="mt-1">Elija la base (promedio de 12 o 6 meses, año 2026 o mediana) y un ajuste en %. <b>Recalcular desde historial</b> reemplaza los montos; también puede corregir cada categoría a mano. Cambiar la base o el ajuste no modifica los montos hasta recalcular.</p>
+        <p class="mt-1">Si el historial ya incluye viajes o reparaciones que ahora anota como proyecto, baje esas categorías para no contarlos dos veces.</p>
+      </div>
+      <div>
+        <p class="font-semibold text-slate-200">b) Proyectos y gastos poco frecuentes</p>
+        <p class="mt-1">Con <b>+ Agregar</b> anote la descripción, categoría, frecuencia, mes y monto. En los repetidos (por ejemplo trimestrales), el monto es <b>por cada pago</b> y el mes es el del primero.</p>
+      </div>
+      <div>
+        <p class="font-semibold text-slate-200">c) Plan de reserva mensual</p>
+        <p class="mt-1">Muestra cuánto apartar antes de cada pago. Ejemplo: $10,000 con pago en octubre son 10 cuotas de $1,000.</p>
+        <ul class="list-disc pl-5 mt-1 space-y-1">
+          <li><b>Cambiar una cuota:</b> escriba el monto en el mes; queda en naranja y los demás meses se recalculan. Borre el monto o use <b>Repartir parejo</b> para volver al cálculo automático.</li>
+          <li><b>Apartar desde:</b> mes en que empieza a ahorrar.</li>
+          <li><b>Ya ahorrado:</b> lo que ya tiene guardado, incluido lo de 2026.</li>
+          <li>Si aparece <span class="text-rose-400">Faltan $…</span>, las cuotas fijadas no alcanzan para el pago.</li>
+        </ul>
+      </div>
+      <div>
+        <p class="font-semibold text-slate-200">d) Comparar con los ingresos y guardar</p>
+        <p class="mt-1">Indique el <b>ingreso mensual esperado</b>. La fila <b>Libre tras apartar</b> es ingreso − día a día − reservas; en rojo significa que ese mes no alcanza. La tabla <b>Flujo de 2027</b> muestra, en cambio, cuándo se paga cada cosa. Termine con <b>Guardar presupuesto</b>.</p>
+      </div>
+      <div>
+        <p class="font-semibold text-slate-200">e) Seguir el avance</p>
+        <p class="mt-1">En la pestaña <b>Presupuesto 2027</b> elija <b>Comparar hasta</b>. Verá el gasto del día a día contra el plan, la proyección de cierre, el acumulado y cada categoría.</p>
+        <p class="mt-1">En cada proyecto use <b>Asignar gastos</b> y marque las transacciones que le corresponden. Así no inflan el gasto del día a día. La cifra <b>apartado según plan</b> es lo que debería tener guardado; la app no registra el ahorro real.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card p-6 mb-6">
+    <h3 class="text-sm font-semibold text-sky-400 mb-3">3) Pestaña Proveedor</h3>
+    <div class="space-y-3 text-sm text-slate-300">
+      <p><b>Para qué sirve:</b> seguir un proveedor específico en el tiempo —por ejemplo los cobros del agua (AyA)— y comparar si ha bajado o subido. Trabaja con <b>todo el histórico</b>, sin depender del mes elegido arriba.</p>
+      <p><b>Cómo se usa:</b> escribí el nombre en el campo (o tocá uno de los proveedores frecuentes) y la consulta se arma sola. Ignora acentos, espacios y números de contrato: <code>aya</code> encuentra «A Y A PAR 3233768», <code>cnfl</code> encuentra «CNFL PAR 274220» y también «C.N.F.L.PAGUELO 274220».</p>
+      <p><b>Qué muestra:</b> total histórico y promedio por mes; último cobro; <b>tendencia</b> (promedio de los últimos 3 meses con cobro contra los 3 anteriores); mes más alto; gráfico de barras por mes con la línea del promedio; tabla mes a mes con la variación contra el mes anterior y contra el mismo mes del año pasado; y el detalle de cada cobro.</p>
+      <p><b>Cómo leer los colores:</b> en gastos, <span class="text-emerald-400">verde = el cobro bajó</span> y <span class="text-rose-400">rojo = subió</span>. Los meses sin cobro aparecen en 0 para que se note una interrupción.</p>
+      <p><b>Filtros:</b> persona, categoría y periodo (6, 12 o 24 meses). <b>Exportar CSV</b> descarga la tabla mensual y el detalle para abrirlo en Excel.</p>
+    </div>
+  </section>
+
+  <section class="card p-6 mb-6">
+    <h3 class="text-sm font-semibold text-sky-400 mb-3">4) Pestaña Ingresar datos</h3>
+    <div class="space-y-4 text-sm text-slate-300">
+      <div>
+        <p class="font-semibold text-slate-200">a) Estado de cuenta (PDF)</p>
+        <p class="mt-1">Arrastrá el PDF de BAC (o hacé clic para elegirlo). Se procesa en tu navegador. Revisá las líneas: podés desmarcar las que no quieras y corregir persona o categoría. Después presioná <b>Guardar en Firestore</b>. Si subís el mismo archivo otra vez, avisa y no duplica.</p>
+      </div>
+      <div>
+        <p class="font-semibold text-slate-200">b) Subida masiva (CSV)</p>
+        <p class="mt-1">Botones <b>Subir gastos</b> y <b>Subir ingresos</b>, con plantillas descargables.</p>
+        <p class="mt-1 text-xs text-slate-400">Gastos: <code>fecha,persona,descripcion,categoria,moneda,monto</code></p>
+        <p class="text-xs text-slate-400">Ingresos: <code>persona,proyecto,monto,moneda,tipo,fecha</code></p>
+        <p class="mt-1">La fecha puede ser <code>AAAA-MM-DD</code> (2026-02-15) o <code>DD/MM/AAAA</code> (15/02/2026). Si es ambigua (ej. 02/03/2026), se toma como día/mes.</p>
+        <p class="mt-1">Antes de guardar muestra una vista previa y marca en rojo las filas con error (esas no se guardan).</p>
+      </div>
+      <div>
+        <p class="font-semibold text-slate-200">c) Agregar un ingreso</p>
+        <p class="mt-1">Persona, proyecto, monto y moneda (USD, CRC o EUR), tipo de cambio, tipo (<b>Mensual</b> cuenta todos los meses, <b>Esporádico</b> solo el mes indicado) y fecha si es esporádico.</p>
+      </div>
+      <div>
+        <p class="font-semibold text-slate-200">d) Gasto manual (sin tarjeta)</p>
+        <p class="mt-1">Para efectivo, transferencias, mensualidades del colegio o mantenimiento de la casa: persona, descripción, categoría, monto, moneda, tipo de cambio y fecha.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card p-6 mb-6">
+    <h3 class="text-sm font-semibold text-sky-400 mb-3">Conceptos clave</h3>
+    <ul class="space-y-2 text-sm text-slate-300 list-disc pl-5">
+      <li><b>Todo en dólares:</b> convierte colones (¢445 = $1) y euros (€1 = $1.08). La tasa se puede ajustar en cada registro.</li>
+      <li><b>Mensual vs esporádico:</b> el mensual se cuenta en todos los meses; el esporádico solo en su mes.</li>
+      <li><b>Presupuesto:</b> los meses de 2027 usan el presupuesto anual guardado (día a día más proyectos). Los meses sin plan usan el presupuesto base.</li>
+      <li><b>Categorías:</b> 13 categorías + "Otros". La app aprende de tus correcciones.</li>
+      <li><b>Fechas:</b> salen de la referencia del estado de cuenta BAC y pueden variar 1–2 días de la compra real.</li>
+      <li><b>Nada se duplica</b> al subir un estado o archivo repetido.</li>
+      <li><b>Mostrar datos desde:</b> si migraste gastos de años anteriores, definí esa fecha en <i>Ingresar datos</i>; los meses anteriores se excluyen de todos los gráficos históricos, la matriz y el balance.</li>
+    </ul>
+  </section>
+
+  <section class="card p-6">
+    <h3 class="text-sm font-semibold text-sky-400 mb-3">Recomendaciones de uso</h3>
+    <ol class="space-y-2 text-sm text-slate-300 list-decimal pl-5">
+      <li>Subir cada estado de cuenta una vez al mes, apenas salga el corte.</li>
+      <li>Revisar la categoría de los comercios nuevos una sola vez; después se aplica solo.</li>
+      <li>Usar "Gasto manual" para todo lo que no pasa por tarjeta.</li>
+      <li>Registrar los ingresos por proyecto para que el balance sea real.</li>
+      <li>Elegir bien el mes antes de leer los resultados.</li>
+    </ol>
+  </section>
