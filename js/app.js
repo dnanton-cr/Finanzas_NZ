@@ -22,6 +22,7 @@ window.mostrarPanel = mostrarPanel;
 function renderResultados() {
   renderKpis();
   renderComparacion();
+  renderAporte();
   renderCharts();
   renderBalance();
   renderPersonasMes();
@@ -52,6 +53,7 @@ function render() {
   provPoblar();
   renderIngresos();
   renderGastoManual();
+  renderAhorros();
   // Los gráficos de Resultados solo se dibujan si la pestaña está visible.
   if (!document.getElementById('panelResultados').classList.contains('hidden')) renderResultados();
   if (!document.getElementById('panelPlan').classList.contains('hidden')) PlanPanel.render();

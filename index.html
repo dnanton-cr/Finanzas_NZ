@@ -66,6 +66,18 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter','system-ui',
     </div>
   </section>
 
+  <!-- Aporte neto por persona: ingresos + ahorro − gastos -->
+  <section class="card p-5 mb-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <h2 class="text-sm font-semibold text-slate-300">Aporte neto por persona</h2>
+      <span class="text-xs text-slate-500">Ingresos + ahorro − gastos · mes seleccionado</span>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="h-64"><canvas id="chartAporte"></canvas></div>
+      <div id="aporteTabla" class="self-center overflow-x-auto"></div>
+    </div>
+  </section>
+
   <!-- Gráficos -->
   <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
     <div class="card p-5 lg:col-span-2">
@@ -371,6 +383,24 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter','system-ui',
   </section>
   <!-- Gasto manual (sin tarjeta) -->
   <section class="card p-5 mb-6">
+    <h2 class="text-sm font-semibold text-slate-300 mb-1">Ahorros buscados y mantenidos</h2>
+    <p class="text-xs text-slate-500 mb-3">Gastos evitados o reducidos que se mantienen. Ej.: piscina ¢3,000 por semana; transporte $20 × 3 días por semana ($240 al mes). Se suman al aporte neto de la persona.</p>
+    <form id="ahForm" class="grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
+      <label class="text-xs text-slate-400">Persona<br><select id="ahPersona" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"><option value="">Persona…</option></select></label>
+      <label class="text-xs text-slate-400 md:col-span-2">Descripción<br><input id="ahNombre" placeholder="Ej.: Transporte al trabajo" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"></label>
+      <label class="text-xs text-slate-400">Desde (opcional)<br><input id="ahDesde" type="month" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"></label>
+      <label class="text-xs text-slate-400">Monto por vez<br><input id="ahMonto" type="number" min="0" step="any" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"></label>
+      <label class="text-xs text-slate-400">Moneda<br><select id="ahMoneda" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"><option>USD</option><option>CRC</option></select></label>
+      <label class="text-xs text-slate-400">Veces<br><input id="ahVeces" type="number" min="1" step="any" value="1" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"></label>
+      <label class="text-xs text-slate-400">Cada<br><select id="ahCada" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"><option value="semana">semana</option><option value="mes">mes</option><option value="anio">año</option></select></label>
+      <button class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium">Agregar ahorro</button>
+      <span id="ahPrevio" class="text-xs text-sky-300 md:col-span-3"></span>
+    </form>
+    <p id="ahMsg" class="text-xs mt-2 min-h-4"></p>
+    <div id="ahLista" class="mt-2"></div>
+  </section>
+
+  <section class="card p-5 mb-6">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
       <h2 class="text-sm font-semibold text-slate-300">Gasto manual (sin tarjeta)</h2>
       <span class="text-xs text-slate-500">CRC / USD / EUR → se convierte a USD</span>
@@ -477,6 +507,7 @@ tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter','system-ui',
 <script src="js/datos.js"></script>
 <script src="js/resultados.js"></script>
 <script src="js/ingresar.js"></script>
+<script src="js/ahorros.js"></script>
 <script src="js/proveedor.js"></script>
 <script src="js/subir-estado.js"></script>
 <script src="js/csv.js"></script>

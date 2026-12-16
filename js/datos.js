@@ -153,7 +153,7 @@ async function cargarTransacciones() {
 async function cargarDatos() {
   if (USAR_FIREBASE && FIREBASE_CONFIG.apiKey && !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
   await Promise.all([cargarTransacciones(), cargarConfig(), cargarEstados(), cargarIngresos(),
-    cargarConfigIngresos(), PlanPanel.cargar(), cargarPresupuesto()]);
+    cargarConfigIngresos(), cargarAhorros(), PlanPanel.cargar(), cargarPresupuesto()]);
   const meses = [...new Set(TX.map(t => t.mes).filter(Boolean))].sort().reverse();
   if (meses.length) mesActual = meses[0];
   construirCatalogos();
