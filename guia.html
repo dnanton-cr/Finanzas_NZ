@@ -22,6 +22,7 @@
       <p><b>Selector de mes</b> (arriba a la derecha): todo lo que ves corresponde al mes elegido.</p>
       <p><b>Resumen del mes:</b> gasto, ingresos, balance (verde si sobra, rojo si falta), presupuesto (disponible o excedido), top categoría y top persona.</p>
       <p><b>Gasto vs ingreso por persona:</b> barras y tabla con el neto de cada integrante.</p>
+      <p><b>Aporte neto por persona:</b> barra por integrante con ingresos + ahorro − gastos del mes, y tabla con el total de la familia. El ahorro sale de los renglones registrados en <i>Ingresar datos → Ahorros</i>.</p>
       <p><b>Gasto por categoría y por persona:</b> en qué se va la plata y cómo se reparte entre los cuatro.</p>
       <p><b>Evolución del gasto por mes:</b> línea del gasto comparada con la línea punteada del presupuesto.</p>
       <p><b>Balance (ingreso − gasto) por mes:</b> barras verdes (superávit) y rojas (déficit). Solo se grafican los meses que tienen ingresos y gastos registrados.</p>
@@ -100,7 +101,29 @@
         <p class="mt-1">Persona, proyecto, monto y moneda (USD, CRC o EUR), tipo de cambio, tipo (<b>Mensual</b> cuenta todos los meses, <b>Esporádico</b> solo el mes indicado) y fecha si es esporádico.</p>
       </div>
       <div>
-        <p class="font-semibold text-slate-200">d) Gasto manual (sin tarjeta)</p>
+        <p class="font-semibold text-slate-200">d) Ahorros buscados y mantenidos</p>
+        <p class="mt-1"><b>Qué es:</b> un gasto que se evita o se reduce y que se mantiene en el tiempo (menos transporte, menos servicios, etc.). No es dinero que entre a una cuenta: es plata que la persona deja de gastar y por eso suma a su aporte.</p>
+        <p class="mt-1"><b>Cómo se registra:</b> en <i>Ingresar datos → Ahorros buscados y mantenidos</i> anote persona, descripción, <b>monto por vez</b>, moneda (USD o CRC), <b>veces</b> y <b>cada</b> (semana, mes o año). «Desde» es opcional: si se indica, el ahorro cuenta a partir de ese mes; si se deja vacío, cuenta en todos los meses. Antes de guardar, la app muestra el equivalente mensual y anual. Puede borrarlo con la ✕.</p>
+        <p class="mt-2"><b>Supuestos del cálculo:</b></p>
+        <ul class="list-disc pl-5 mt-1 space-y-1">
+          <li><b>Un mes = 4 semanas.</b> Un ahorro semanal se multiplica por 4 para obtener el mes (un mes real tiene 4.3 semanas, así que el cálculo es algo conservador).</li>
+          <li><b>Se repite todos los meses</b> desde la fecha «Desde» (o desde siempre). La app no descuenta vacaciones, feriados ni semanas en que no se cumplió.</li>
+          <li><b>Los colones se convierten a dólares</b> con el tipo de cambio vigente al registrar (¢445 = $1) y ese valor queda fijo en el renglón.</li>
+          <li><b>El ahorro es una estimación</b>, no un movimiento real: la app no lo compara contra lo que efectivamente se ahorró.</li>
+          <li>Se muestra en el cuadro <b>Aporte neto por persona</b> y <b>no</b> modifica el balance, los KPIs ni el presupuesto.</li>
+        </ul>
+        <div class="mt-3 rounded-lg border border-slate-700 bg-slate-900/50 p-3">
+          <p class="font-semibold text-slate-200">Ejemplo</p>
+          <p class="mt-1"><b>Transporte al trabajo:</b> $20 por día × 3 días por semana = $60 por semana. Se registra con monto $20, veces 3, cada semana.</p>
+          <p class="mt-1">Mensual: $60 × 4 semanas = <b>$240</b> · Anual: $240 × 12 = <b>$2,880</b> (unos $3,000).</p>
+          <p class="mt-1"><b>Piscina:</b> ¢3,000 por semana ≈ $6.74 por semana. Mensual: ≈ <b>$27</b> · Anual: ≈ <b>$324</b>.</p>
+          <p class="mt-2">Si Daniel tiene ingresos de $3,000 en el mes, gastó $2,790 y ahorra $240 por el transporte:</p>
+          <p class="mt-1 text-slate-200">$3,000 (ingresos) + $240 (ahorro) − $2,790 (gastos) = <b class="text-emerald-400">$450 de aporte neto</b></p>
+          <p class="mt-1 text-xs text-slate-400">Sin el ahorro, el neto sería $210; el ahorro explica los $240 de diferencia.</p>
+        </div>
+      </div>
+      <div>
+        <p class="font-semibold text-slate-200">e) Gasto manual (sin tarjeta)</p>
         <p class="mt-1">Para efectivo, transferencias, mensualidades del colegio o mantenimiento de la casa: persona, descripción, categoría, monto, moneda, tipo de cambio y fecha.</p>
       </div>
     </div>
@@ -110,6 +133,7 @@
     <h3 class="text-sm font-semibold text-sky-400 mb-3">Conceptos clave</h3>
     <ul class="space-y-2 text-sm text-slate-300 list-disc pl-5">
       <li><b>Todo en dólares:</b> convierte colones (¢445 = $1) y euros (€1 = $1.08). La tasa se puede ajustar en cada registro.</li>
+      <li><b>Ahorro y aporte neto:</b> aporte neto = ingresos + ahorro − gastos. El ahorro es un gasto evitado que se mantiene (4 semanas por mes); ver el ejemplo en «Ahorros buscados y mantenidos».</li>
       <li><b>Mensual vs esporádico:</b> el mensual se cuenta en todos los meses; el esporádico solo en su mes.</li>
       <li><b>Presupuesto:</b> los meses de 2027 usan el presupuesto anual guardado (día a día más proyectos). Los meses sin plan usan el presupuesto base.</li>
       <li><b>Categorías:</b> 13 categorías + "Otros". La app aprende de tus correcciones.</li>
